@@ -34,6 +34,7 @@ import {
   FiEye,
   FiHash,
 } from "react-icons/fi";
+import { TbBookDownload } from "react-icons/tb";
 
 const STATUS_OPTIONS = [
   { label: "All Leads", value: "", icon: FiUsers },
@@ -296,6 +297,36 @@ const LeadSection = () => {
     });
   };
 
+   const exportLeads = async (leadId) => {
+      try {
+        setLoading(true);
+  
+        const response = await axios.get(`${base_url}/auth/export/${leadId}`, {
+            responseType: "blob",
+          withCredentials: true,
+        });
+    const blob = new Blob([response.data], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+    const url = window.URL.createObjectURL(blob);
+  
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Form_Leads_${leadId}.xlsx`;
+  
+      document.body.appendChild(link);
+      link.click();
+  
+      link.remove();
+      window.URL.revokeObjectURL(url);
+  
+      } catch (error) {
+        console.error(error);
+        alert("Failed to export leads");
+      } finally {
+        setLoading(false);
+      }
+    };
   return (
     <div className="h-screen overflow-auto   bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto space-y-6">
@@ -407,7 +438,8 @@ const LeadSection = () => {
               </div>
             </div>
 
-            {/* Status Tabs */}
+           
+<div className="flex justify-between items-center">
             <div className="flex items-center gap-2 mt-5 overflow-x-auto pb-1">
               {STATUS_OPTIONS.map((option) => {
                 const Icon = option.icon;
@@ -428,7 +460,23 @@ const LeadSection = () => {
                   </button>
                 );
               })}
+
+
+
+            
             </div>
+
+  <button
+                                         onClick={()=>exportLeads(id)}
+                                        className=" cursor-pointer inline-flex items-center gap-2 text-sm rounded-lg bg-red-600 px-4 py-2  font-medium text-white transition hover:bg-red-700"
+                                      >
+                                        <TbBookDownload size={16} />
+                                         Download Leads
+                                      </button>
+
+</div>
+
+
           </div>
 
           {/* Loading */}

@@ -40,36 +40,7 @@ const Page = () => {
 
  
 
- const exportLeads = async (leadId) => {
-    try {
-      setLoading(true);
 
-      const response = await axios.get(`${base_url}/auth/export/${leadId}`, {
-          responseType: "blob",
-        withCredentials: true,
-      });
-  const blob = new Blob([response.data], {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    });
-  const url = window.URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `Form_Leads_${leadId}.xlsx`;
-
-    document.body.appendChild(link);
-    link.click();
-
-    link.remove();
-    window.URL.revokeObjectURL(url);
-
-    } catch (error) {
-      console.error(error);
-      alert("Failed to export leads");
-    } finally {
-      setLoading(false);
-    }
-  };
 
 
   const fetchForms = async () => {
@@ -315,7 +286,7 @@ const Page = () => {
                     <th className="px-6 py-4 font-semibold">Form Link</th>
                     <th className="px-6 py-4 font-semibold">Generate QR</th>
                     <th className="px-6 py-4 font-semibold">Lead Counts</th>
-                    <th className="px-6 py-4 font-semibold">XL Sheat</th>
+                   
                     <th className="px-6 py-4 text-right font-semibold">
                       Action
                     </th>
@@ -397,15 +368,7 @@ const Page = () => {
                       <td className="px-6 py-4">
                        {form.submitCount}
                       </td>
-                      <td className="px-6 py-4">
-                    <button
-                           onClick={()=>exportLeads(form._id)}
-                          className=" cursor-pointer inline-flex items-center gap-2 text-xl rounded-lg bg-red-600 px-4 py-2  font-medium text-white transition hover:bg-red-700"
-                        >
-                          <TbBookDownload size={16} />
-                          
-                        </button>
-                      </td>
+                     
 
                       {/* Actions */}
                       <td className="space-x-1 px-6 py-4 text-right">
