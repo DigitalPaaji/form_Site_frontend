@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { addFormPage } from "@/components/store/clientsSlice";
 import { base_url } from "@/components/utils";
@@ -29,6 +29,9 @@ import {
   FiMenu,
   FiCopy,
   FiDroplet,
+  FiZap,
+  FiCheckCircle,
+  FiArrowRight,
 } from "react-icons/fi";
 
 import { GiVerticalBanner } from "react-icons/gi";
@@ -39,6 +42,7 @@ import { IoIosColorPalette } from "react-icons/io";
 import { RxDividerHorizontal } from "react-icons/rx";
 import { SiAuthelia } from "react-icons/si";
 import { TiDelete } from "react-icons/ti";
+import { useRouter } from "next/navigation";
 
 // ------------------------------------
 // FIELD TYPES
@@ -106,12 +110,17 @@ const Page = () => {
   const [description, setDescription] = useState("");
   const [leadEmail, setleadEmail] = useState("");
   const [logo,setLogo] =useState()
-const initialColorFelds ={
+   const initialColorFelds ={
   bg_form:"#F7F7F8",
     label_form:"#364153",
     title_form:"#252525"
-}
+   }
+  const router = useRouter()
 
+   const {client} = useSelector(state=>state.client);
+
+
+ const [popUp,setPopUp]=useState(false)
   const [colorfelds,setColorFelds]=useState(initialColorFelds)
   const [fields, setFields] = useState([]);
   const [consents,setConsents]=useState([ ])
@@ -142,6 +151,10 @@ const initialColorFelds ={
   // ------------------------------------
 
   const addField = (item) => {
+    if(fields.length >= Number(client.selectPackage.fields)){
+  setPopUp(true)
+ return 
+    }
     const newField = createField(item);
 
     setFields((prev) => [...prev, newField]);
@@ -434,9 +447,14 @@ const initialColorFelds ={
   // ------------------------------------
   // SAVE FORM
   // ------------------------------------
-
   const saveForm = async () => {
     if (saving) return;
+  
+   if(client.formPage.length >= client.selectPackage.formLimit ){
+setPopUp(true)
+    return  
+   }
+
 
     if (!title.trim()) {
       toast.error("Please enter form title");
@@ -558,9 +576,106 @@ const initialColorFelds ={
   return (
     <div className="h-screen overflow-auto bg-gray-50 p-4 md:p-7">
 
+{popUp &&   <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+
+      <div className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-900">
+
+        {/* Top Gradient */}
+        <div className="relative overflow-hidden bg-gradient-to-br from-blue-600 to-indigo-700 px-6 pb-10 pt-8 text-center">
+
+          <button
+            onClick={()=>setPopUp(false)}
+            className="absolute right-4 top-4 rounded-full bg-white/15 p-2 text-white transition hover:bg-white/25"
+          >
+            <FiX size={19} />
+          </button>
+
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 text-white shadow-lg">
+            <FiLock size={30} />
+          </div>
+
+          <h2 className="text-2xl font-bold text-white">
+            Upgrade Your Package!
+          </h2>
+
+          <p className="mt-2 text-sm leading-6 text-blue-100">
+            You've reached your current package limit.
+            Upgrade your plan to unlock more features.
+          </p>
+
+        </div>
+
+        {/* Content */}
+        <div className="px-6 pb-6 pt-5">
+
+          <div className="rounded-xl border border-orange-200 bg-orange-50 p-4 dark:border-orange-900/50 dark:bg-orange-950/30">
+
+            <div className="flex items-center gap-3">
+              <div className="rounded-lg bg-orange-100 p-2 text-orange-600 dark:bg-orange-900/50 dark:text-orange-400">
+                <FiZap size={20} />
+              </div>
+
+              <div>
+                <p className="text-sm font-bold text-gray-800 dark:text-white">
+                  Field Limit Reached
+                </p>
+
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Your current plan allows {client.selectPackage.fields} fields and  {client.selectPackage.formLimit} Form Page.
+                </p>
+              </div>
+            </div>
+
+          </div>
+
+          <div className="mt-5 space-y-3">
+
+            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+              <FiCheckCircle className="text-green-500" />
+              Create more custom fields
+            </div>
+
+            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+              <FiCheckCircle className="text-green-500" />
+              Unlock higher package limits
+            </div>
+
+            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+              <FiCheckCircle className="text-green-500" />
+              Grow your business without limits
+            </div>
+
+          </div>
+
+          {/* Buttons */}
+          <div className="mt-7 space-y-3">
+
+            <button
+              onClick={() => router.push("/packages")}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
+            >
+              Upgrade Package
+              <FiArrowRight size={18} />
+            </button>
+
+            <button
+              onClick={()=>setPopUp(false)}
+              className="w-full rounded-xl border border-gray-200 py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+            >
+              Maybe Later
+            </button>
+
+          </div>
+
+        </div>
+      </div>
+    </div>}
+
+
+
       <div className="mx-auto max-w-7xl">
 
-        {/* HEADER */}
+   
 
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
 
