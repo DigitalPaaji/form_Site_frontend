@@ -34,7 +34,9 @@ import {
   FiEye,
   FiHash,
 } from "react-icons/fi";
+import { MdDelete } from "react-icons/md";
 import { TbBookDownload } from "react-icons/tb";
+import { toast } from "react-toastify";
 
 const STATUS_OPTIONS = [
   { label: "All Leads", value: "", icon: FiUsers },
@@ -327,6 +329,25 @@ const LeadSection = () => {
         setLoading(false);
       }
     };
+    
+
+const handelDeleteLead = async(leadId)=>{
+  try {
+    const response = await axios.delete(`${base_url}/auth/lead/delete/${leadId}`)
+    const data = await response.data;
+    if(data.success){
+      fetchLeads()
+      toast.success(data.message)
+    }else{
+      toast.error(data.message)
+      
+    }
+  } catch (error) {
+    toast.error(error?.response?.data?.message)
+    
+  }
+}
+
   return (
     <div className="h-screen overflow-auto   bg-[#f8fafc] p-4 sm:p-6 lg:p-8">
       <div className="max-w-6xl mx-auto space-y-6">
@@ -567,6 +588,10 @@ const LeadSection = () => {
                       <th className="px-5 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider whitespace-nowrap">
                         Submitted At
                       </th>
+
+                       <th className="px-5 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+Action
+                      </th>
                     </tr>
                   </thead>
 
@@ -625,6 +650,14 @@ const LeadSection = () => {
                               {formatDate(lead.createdAt)}
                             </div>
                           </td>
+
+ <td className="">
+                            <div className=" text-xl flex justify-center cursor-pointer" onClick={()=>handelDeleteLead(lead._id)}>
+                              <MdDelete className="text-red-400 " />
+                           
+                            </div>
+                          </td>
+
                         </tr>
                       );
                     })}
