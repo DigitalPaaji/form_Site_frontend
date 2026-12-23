@@ -388,7 +388,7 @@ const Page = () => {
           {/* Bottom panel */}
           <div className="relative z-10 border-t border-white/10 pt-7">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>© {new Date().getFullYear()} Digital Paaji</span>
+              <span>© 2027 Digital Paaji</span>
               <span className="flex items-center gap-2">
                 <FiShield size={14} />
                 Secure registration
