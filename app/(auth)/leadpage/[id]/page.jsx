@@ -488,13 +488,13 @@ const handelDeleteLead = async(leadId)=>{
             
             </div>
 
-  {/* <button
+  <button
                                          onClick={()=>exportLeads(id)}
                                         className=" cursor-pointer inline-flex items-center gap-2 text-sm rounded-lg bg-red-600 px-4 py-2  font-medium text-white transition hover:bg-red-700"
                                       >
                                         <TbBookDownload size={16} />
                                          Download Leads
-                                      </button> */}
+                                      </button>
 
 </div>
 
